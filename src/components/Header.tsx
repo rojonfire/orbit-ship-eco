@@ -1,3 +1,4 @@
+import { isPromoActive } from "@/lib/promo";
 import { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -66,11 +67,19 @@ const Header = () => {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         isScrolled
-          ? 'bg-background/95 backdrop-blur-md shadow-sm py-4'
-          : 'bg-transparent py-6'
+          ? 'bg-background/95 backdrop-blur-md shadow-sm'
+          : 'bg-transparent'
       }`}
     >
-      <div className="container mx-auto px-6 flex items-center justify-between">
+      {isPromoActive() && (
+        <Link
+          to="/tienda"
+          className="block bg-foreground px-4 py-2 text-center text-xs font-medium text-background sm:text-sm"
+        >
+          Navidad en Orbita Bags: envío gratis desde $70.000 y 100 bolsas 20x30 de regalo comprando 2 packs de 30x40, hasta el 31 de diciembre
+        </Link>
+      )}
+      <div className={`container mx-auto px-6 flex items-center justify-between transition-all duration-500 ${isScrolled ? 'py-4' : 'py-6'}`}>
         <Link to="/" className="flex items-center gap-3">
           <img src={logo} alt="Orbita Bags" className="h-10 w-auto" />
         </Link>
