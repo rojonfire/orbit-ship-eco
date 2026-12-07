@@ -9,14 +9,13 @@ import SEOHead from "@/components/SEOHead";
 import { fetchShopifyProducts, ShopifyProduct, formatCLP } from "@/lib/shopify";
 import NotifyMeModal from "@/components/NotifyMeModal";
 import { SIZE_MEDIA } from "@/data/sizeMedia";
+import { trackMeta } from "@/lib/metaPixel";
 
 const Tienda = () => {
   const [products, setProducts] = useState<ShopifyProduct[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    if (typeof (window as any).fbq === "function") {
-      (window as any).fbq("track", "ViewContent", { content_type: "product_group", content_name: "Tienda" });
-    }
+    trackMeta("ViewContent", { content_type: "product_group", content_name: "Tienda" });
     const loadProducts = async () => {
       try {
         const data = await fetchShopifyProducts(10, "-title:'Bolsas Personalizadas*' AND -title:*Pack*");

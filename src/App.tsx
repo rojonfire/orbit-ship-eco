@@ -7,6 +7,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { useEffect, useRef, lazy, Suspense } from "react";
 import Index from "./pages/Index";
 import WhatsAppButton from "./components/WhatsAppButton";
+import { trackMeta } from "@/lib/metaPixel";
 
 // Lazy-load non-critical routes to reduce initial JS bundle
 const Equipo = lazy(() => import("./pages/Equipo"));
@@ -28,14 +29,15 @@ const ScrollToTop = () => {
   const isFirstRender = useRef(true);
   useEffect(() => {
     window.scrollTo(0, 0);
-    // El PageView de la carga inicial ya lo dispara index.html; aquí solo los cambios de ruta
+    // El PageView de la carga inicial ya lo dispara index.html por navegador;
+    // aquí se manda el mismo (mismo eventID) por servidor, y luego cada cambio de ruta
     if (isFirstRender.current) {
       isFirstRender.current = false;
+      const initialId = (window as Window & { __metaPageViewId?: string }).__metaPageViewId;
+      if (initialId) trackMeta("PageView", {}, { eventId: initialId, serverOnly: true });
       return;
     }
-    if (typeof (window as any).fbq === "function") {
-      (window as any).fbq("track", "PageView");
-    }
+    trackMeta("PageView");
   }, [pathname]);
   return null;
 };

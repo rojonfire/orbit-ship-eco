@@ -16,6 +16,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { formatCLP } from "@/lib/shopify";
 import { invoiceSchema } from "@/lib/invoice";
 import { track } from "@/lib/analytics";
+import { trackMeta } from "@/lib/metaPixel";
 
 const emptyInvoiceForm = { rut: "", razonSocial: "", giro: "", direccion: "" };
 
@@ -68,14 +69,13 @@ export const CartDrawer = () => {
         value: totalPrice,
         wants_invoice: wantsInvoice,
       });
-      if (typeof (window as any).fbq === "function") {
-        (window as any).fbq("track", "InitiateCheckout", {
-          content_ids: items.map(item => item.variantId),
-          num_items: totalItems,
-          value: totalPrice,
-          currency: "CLP",
-        });
-      }
+      // Solo navegador: Shopify ya manda "Iniciar pago" por servidor desde su checkout
+      trackMeta("InitiateCheckout", {
+        content_ids: items.map(item => item.variantId),
+        num_items: totalItems,
+        value: totalPrice,
+        currency: "CLP",
+      });
       await createCheckout();
       const checkoutUrl = useCartStore.getState().checkoutUrl;
       if (checkoutUrl) {
