@@ -24,6 +24,7 @@ import { useCartStore } from "@/stores/cartStore";
 import bolsasTamanos from "@/assets/bolsas-tamanos.webp";
 import { SIZE_MEDIA } from "@/data/sizeMedia";
 import { track } from "@/lib/analytics";
+import { trackMeta } from "@/lib/metaPixel";
 
 const POSITION_LABELS: Record<string, string> = {
   "0,0": "Arriba izquierda",
@@ -116,10 +117,10 @@ const ShopProduct = () => {
             price: parseFloat(data.node.priceRange.minVariantPrice.amount),
           });
         }
-        if (data && typeof (window as any).fbq === "function") {
+        if (data) {
           const colorOpt = data.node.options.find(o => o.name === "Color");
           const packOpt = data.node.options.find(o => o.name === "Pack");
-          (window as any).fbq("track", "ViewContent", {
+          trackMeta("ViewContent", {
             content_name: data.node.title,
             content_type: "product",
             content_ids: [data.node.id],
@@ -151,14 +152,12 @@ const ShopProduct = () => {
       pack: selectedPack,
       personalizada: wantsCustom,
     });
-    if (typeof (window as any).fbq === "function") {
-      (window as any).fbq("trackCustom", "ProductOptionSelected", {
-        content_name: product.node.title,
-        color: selectedColor,
-        pack: selectedPack,
-        personalizada: wantsCustom ? "Sí" : "No",
-      });
-    }
+    trackMeta("ProductOptionSelected", {
+      content_name: product.node.title,
+      color: selectedColor,
+      pack: selectedPack,
+      personalizada: wantsCustom ? "Sí" : "No",
+    }, { custom: true });
   }, [selectedColor, selectedPack, wantsCustom]);
 
   // Mantiene la URL sincronizada con la selección actual para que el link se pueda compartir
@@ -877,14 +876,12 @@ const ShopProduct = () => {
                         quantity: packQuantity,
                         value: parseFloat(activePackVariant.price.amount) * packQuantity,
                       });
-                      if (typeof (window as any).fbq === "function") {
-                        (window as any).fbq("track", "AddToCart", {
-                          content_name: product.node.title,
-                          content_ids: [activePackVariant.id],
-                          value: parseFloat(activePackVariant.price.amount) * packQuantity,
-                          currency: "CLP",
-                        });
-                      }
+                      trackMeta("AddToCart", {
+                        content_name: product.node.title,
+                        content_ids: [activePackVariant.id],
+                        value: parseFloat(activePackVariant.price.amount) * packQuantity,
+                        currency: "CLP",
+                      });
                       toast.success("Agregado al carrito");
                       setPackQuantity(1);
                     }}

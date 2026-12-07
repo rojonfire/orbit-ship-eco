@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
+import { trackMeta } from "@/lib/metaPixel";
 
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbznaIR6y_GuQICfGYXkAFNgvGxq7R2kQbVWx06cGQwC1R_zn4q_IBiCq6900IGGwsew/exec";
 
@@ -54,9 +55,7 @@ const NotifyMeModal = ({ productName, selectedColor, selectedPack, isCustom, cla
         product: productName || "General",
         personalizada: isCustom,
       });
-      if (typeof (window as any).fbq === "function") {
-        (window as any).fbq("track", "Lead", { content_name: productName || "General" });
-      }
+      trackMeta("Lead", { content_name: productName || "General" }, { email });
       setSubmitted(true);
       toast.success("¡Te avisaremos cuando haya stock!", {
         position: "top-center",

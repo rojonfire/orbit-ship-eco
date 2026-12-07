@@ -7,6 +7,7 @@
  */
 import { track } from "@/lib/analytics";
 import { getOrigin } from "@/lib/attribution";
+import { trackMeta } from "@/lib/metaPixel";
 
 export const WHATSAPP_PHONE = "56931726288";
 export const WHATSAPP_DISPLAY = "+56 9 3172 6288";
@@ -34,8 +35,5 @@ export function messageForPath(pathname: string): string {
 /** Registra el clic. `ubicacion` dice qué botón fue (flotante, footer, contacto…). */
 export function trackWhatsAppClick(ubicacion: string, pathname: string) {
   track("whatsapp_click", { ubicacion, pagina: pathname, origen: getOrigin() });
-  const fbq = (window as Window & { fbq?: (...args: unknown[]) => void }).fbq;
-  if (typeof fbq === "function") {
-    fbq("track", "Contact", { content_name: ubicacion });
-  }
+  trackMeta("Contact", { content_name: ubicacion });
 }

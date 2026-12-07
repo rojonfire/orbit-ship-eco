@@ -76,20 +76,23 @@
     }
     </script>
 
-    <!-- Meta Pixel Code (deferred to reduce TBT) -->
+    <!-- Meta Pixel Code -->
+    <!-- La cola fbq existe desde el inicio para no perder eventos de los primeros
+         segundos; solo la descarga de fbevents.js se difiere (para no subir el TBT).
+         El PageView inicial lleva eventID para deduplicarlo con la API de Conversiones
+         (src/lib/metaPixel.ts lo manda también por servidor). -->
     <script data-cfasync="false">
+    !function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window);
+    window.__metaPageViewId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2,12);
+    fbq('init', '920878330813899');
+    fbq('track', 'PageView', {}, {eventID: window.__metaPageViewId});
     window.addEventListener('load', function () {
       setTimeout(function () {
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '920878330813899');
-        fbq('track', 'PageView');
+        var t=document.createElement('script');t.async=!0;
+        t.src='https://connect.facebook.net/en_US/fbevents.js';
+        var s=document.getElementsByTagName('script')[0];s.parentNode.insertBefore(t,s);
       }, 2500);
     });
     </script>
