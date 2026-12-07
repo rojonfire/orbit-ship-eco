@@ -186,7 +186,7 @@ export const CartDrawer = () => {
               
               {/* Fixed checkout section */}
               <div className="flex-shrink-0 space-y-4 pt-4 border-t bg-background">
-                <PromoCartNotice items={items} onNavigate={() => setIsOpen(false)} />
+                <PromoCartNotice items={items} />
                 <div className="space-y-3">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input

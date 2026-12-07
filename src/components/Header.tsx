@@ -91,8 +91,8 @@ const Header = () => {
           to="/tienda"
           className="block bg-foreground px-4 py-2 text-center text-xs font-medium text-background sm:text-sm"
         >
-          <span className="sm:hidden">Envío gratis desde $70.000 y 20x30 de regalo 🎄</span>
-          <span className="hidden sm:inline">Navidad: envío gratis desde $70.000 y 100 bolsas 20x30 de regalo comprando 2 packs de 30x40, hasta el 31 de diciembre</span>
+          <span className="sm:hidden">Envío gratis desde $70.000 y 3x2 en 30x40 🎄</span>
+          <span className="hidden sm:inline">Navidad: envío gratis desde $70.000 y 3x2 en packs de 30x40 (lleva 3, paga 2), hasta el 31 de diciembre</span>
         </Link>
       )}
       <div className={`container mx-auto px-6 flex items-center justify-between transition-all duration-500 ${isScrolled ? 'py-4' : 'py-6'}`}>
