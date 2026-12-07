@@ -543,7 +543,7 @@ const ShopProduct = () => {
                 </h1>
                 {isPromoActive() && handle === THREE_FOR_TWO_HANDLE && !wantsCustom && (
                   <p className="mt-3 rounded-lg bg-primary/15 px-3 py-2 text-sm text-foreground">
-                    <span className="font-semibold">Promo Navidad:</span> lleva 3 packs de 100 y paga 2 (puedes mezclar colores). Se descuenta solo al pagar, hasta el 31 de diciembre.
+                    <span className="font-semibold">Promo Navidad:</span> lleva 3 packs de 100 y paga 2 (puedes mezclar colores). Se descuenta solo al pagar, hasta el 31 de diciembre. No aplica a bolsas personalizadas.
                   </p>
                 )}
                 {activePackVariant && !wantsCustom && (
