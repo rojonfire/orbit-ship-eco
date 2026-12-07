@@ -1,3 +1,4 @@
+import { isPromoActive, THREE_FOR_TWO_HANDLE } from "@/lib/promo";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -151,7 +152,12 @@ const ProductCard = ({ product, index }: { product: ShopifyProduct; index: numbe
   return (
     <div className="bg-card rounded-2xl border border-border overflow-hidden hover:border-primary/50 transition-all hover:shadow-lg group">
       <Link to={linkTo}>
-        <div className={`aspect-square bg-white flex items-center justify-center ${sizePhoto ? "" : "p-6"}`}>
+        <div className={`relative aspect-square bg-white flex items-center justify-center ${sizePhoto ? "" : "p-6"}`}>
+          {isPromoActive() && product.node.handle === THREE_FOR_TWO_HANDLE && (
+            <span className="absolute left-3 top-3 z-10 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow">
+              Promo Navidad · 3x2
+            </span>
+          )}
           {sizePhoto ? (
             <img
               src={sizePhoto}

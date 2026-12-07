@@ -1,10 +1,9 @@
-import { Link } from "react-router-dom";
 import { Gift, Truck } from "lucide-react";
 import type { CartItem } from "@/lib/shopify";
 import { formatCLP } from "@/lib/shopify";
-import { GIFT_PRODUCT_PATH, getPromoState, isPromoActive } from "@/lib/promo";
+import { getPromoState, isPromoActive } from "@/lib/promo";
 
-export const PromoCartNotice = ({ items, onNavigate }: { items: CartItem[]; onNavigate?: () => void }) => {
+export const PromoCartNotice = ({ items }: { items: CartItem[] }) => {
   if (!isPromoActive() || items.length === 0) return null;
   const s = getPromoState(items);
 
@@ -26,27 +25,23 @@ export const PromoCartNotice = ({ items, onNavigate }: { items: CartItem[]; onNa
         </div>
       </div>
 
-      {!s.giftUnlocked && s.has30x40 && (
+      {s.packs30x40 > 0 && (
         <div className="flex items-start gap-2">
           <Gift className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
-          <p>Agrega otro pack de 30x40 y te regalamos 100 bolsas 20x30.</p>
-        </div>
-      )}
-
-      {s.giftUnlocked && (
-        <div className="flex items-start gap-2">
-          <Gift className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
-          {s.hasGiftItem ? (
-            <p className="font-medium">Tu pack de 100 bolsas 20x30 sale gratis en el pago.</p>
-          ) : (
-            <p>
-              Te ganaste un pack de 100 bolsas 20x30 de regalo.{" "}
-              <Link to={GIFT_PRODUCT_PATH} onClick={onNavigate} className="font-semibold underline">
-                Agrégalo al carrito
-              </Link>{" "}
-              y se descuenta en el pago.
-            </p>
-          )}
+          <div>
+            {s.freePacks30x40 > 0 && (
+              <p className="font-medium">
+                3x2 en 30x40: {s.freePacks30x40 === 1 ? "1 pack te sale gratis" : `${s.freePacks30x40} packs te salen gratis`} en el pago.
+              </p>
+            )}
+            {s.missingFor3x2 > 0 && (
+              <p>
+                {s.missingFor3x2 === 1
+                  ? "Agrega 1 pack más de 30x40 y te sale gratis (3x2)."
+                  : "Lleva 3 packs de 30x40 y paga solo 2."}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>
