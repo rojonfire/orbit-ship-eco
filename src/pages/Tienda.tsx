@@ -1,3 +1,4 @@
+import { isPromoActive } from "@/lib/promo";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -67,6 +68,11 @@ const Tienda = () => {
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Elige tus bolsas courier compostables. Todas con envío a todo Chile.
               </p>
+              {isPromoActive() && (
+                <p className="mx-auto mt-4 inline-block rounded-full bg-primary/15 px-4 py-2 text-sm font-medium text-foreground">
+                  Navidad: envío gratis desde $70.000 · Compra 2 packs 30x40 y te regalamos 100 bolsas 20x30
+                </p>
+              )}
             </div>
           </AnimatedSection>
 
