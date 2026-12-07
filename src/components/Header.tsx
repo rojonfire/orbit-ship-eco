@@ -1,5 +1,5 @@
 import { isPromoActive } from "@/lib/promo";
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -26,6 +26,20 @@ const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const promoRef = useRef<HTMLAnchorElement>(null);
+  const showPromo = isPromoActive();
+
+  // La franja va dentro del header fijo: empujamos el contenido de la página
+  // lo mismo que mide la franja para que no tape nada.
+  useEffect(() => {
+    const el = promoRef.current;
+    if (!showPromo || !el) return;
+    const apply = () => { document.body.style.paddingTop = `${el.offsetHeight}px`; };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => { ro.disconnect(); document.body.style.paddingTop = ''; };
+  }, [showPromo]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -71,12 +85,14 @@ const Header = () => {
           : 'bg-transparent'
       }`}
     >
-      {isPromoActive() && (
+      {showPromo && (
         <Link
+          ref={promoRef}
           to="/tienda"
           className="block bg-foreground px-4 py-2 text-center text-xs font-medium text-background sm:text-sm"
         >
-          Navidad en Orbita Bags: envío gratis desde $70.000 y 100 bolsas 20x30 de regalo comprando 2 packs de 30x40, hasta el 31 de diciembre
+          <span className="sm:hidden">Envío gratis desde $70.000 y 20x30 de regalo 🎄</span>
+          <span className="hidden sm:inline">Navidad: envío gratis desde $70.000 y 100 bolsas 20x30 de regalo comprando 2 packs de 30x40, hasta el 31 de diciembre</span>
         </Link>
       )}
       <div className={`container mx-auto px-6 flex items-center justify-between transition-all duration-500 ${isScrolled ? 'py-4' : 'py-6'}`}>
