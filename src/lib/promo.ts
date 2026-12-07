@@ -29,6 +29,7 @@ export function getPromoState(items: CartItem[]) {
     missingForFreeShipping: Math.max(0, FREE_SHIPPING_MIN - subtotal),
     freeShippingProgress: Math.min(1, subtotal / FREE_SHIPPING_MIN),
     giftUnlocked: subtotal30x40 >= GIFT_MIN_30X40,
+    has30x40: subtotal30x40 > 0,
     hasGiftItem,
   };
 }

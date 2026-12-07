@@ -26,6 +26,13 @@ export const PromoCartNotice = ({ items, onNavigate }: { items: CartItem[]; onNa
         </div>
       </div>
 
+      {!s.giftUnlocked && s.has30x40 && (
+        <div className="flex items-start gap-2">
+          <Gift className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
+          <p>Agrega otro pack de 30x40 y te regalamos 100 bolsas 20x30.</p>
+        </div>
+      )}
+
       {s.giftUnlocked && (
         <div className="flex items-start gap-2">
           <Gift className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
