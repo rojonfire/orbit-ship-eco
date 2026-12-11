@@ -14,7 +14,12 @@ import { toast } from "sonner";
 import { track } from "@/lib/analytics";
 import { trackMeta } from "@/lib/metaPixel";
 
+// Planilla antigua de avisos (se mantiene para no perder registros mientras se cambia).
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbznaIR6y_GuQICfGYXkAFNgvGxq7R2kQbVWx06cGQwC1R_zn4q_IBiCq6900IGGwsew/exec";
+// Planilla "Avisos de stock" de Orbita: guarda la fila y manda un correo a
+// orbitabagscontacto@gmail.com por cada aviso. Ver docs/avisos-stock-google-sheet.md.
+// Se configura con la variable VITE_AVISO_STOCK_URL en Cloudflare Pages.
+const AVISO_STOCK_URL = import.meta.env.VITE_AVISO_STOCK_URL as string | undefined;
 
 interface NotifyMeModalProps {
   productName?: string;
@@ -22,11 +27,25 @@ interface NotifyMeModalProps {
   selectedPack?: string;
   isCustom?: boolean;
   className?: string;
+  /** Texto del botón. Por defecto "Avísame cuando esté disponible". */
+  triggerLabel?: string;
+  /** Por qué no está disponible: "sin_stock" (agotado real) o "reservada" (solo personalizada). */
+  motivo?: "sin_stock" | "reservada";
 }
 
-const NotifyMeModal = ({ productName, selectedColor, selectedPack, isCustom, className }: NotifyMeModalProps) => {
+const NotifyMeModal = ({
+  productName,
+  selectedColor,
+  selectedPack,
+  isCustom,
+  className,
+  triggerLabel = "Avísame cuando esté disponible",
+  motivo = "sin_stock",
+}: NotifyMeModalProps) => {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [novedades, setNovedades] = useState(false);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -37,23 +56,37 @@ const NotifyMeModal = ({ productName, selectedColor, selectedPack, isCustom, cla
 
     setLoading(true);
     try {
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim(),
-          product: productName || "General",
-          color: selectedColor || "",
-          pack: selectedPack || "",
-          personalizada: isCustom ? "Sí" : "No",
-          comment: comment.trim(),
-        }),
+      const body = JSON.stringify({
+        email: email.trim(),
+        whatsapp: whatsapp.trim(),
+        product: productName || "General",
+        color: selectedColor || "",
+        pack: selectedPack || "",
+        personalizada: isCustom ? "Sí" : "No",
+        motivo,
+        novedades: novedades ? "Sí" : "No",
+        comment: comment.trim(),
+        page: window.location.href,
       });
+      // text/plain evita el preflight CORS; Apps Script lee igual el cuerpo como JSON.
+      const urls = [AVISO_STOCK_URL, GOOGLE_SCRIPT_URL].filter(Boolean) as string[];
+      await Promise.all(
+        urls.map((url) =>
+          fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body,
+          })
+        )
+      );
 
       track("stock_notify_requested", {
         product: productName || "General",
+        color: selectedColor || "",
         personalizada: isCustom,
+        motivo,
+        dejo_whatsapp: whatsapp.trim() !== "",
       });
       trackMeta("Lead", { content_name: productName || "General" }, { email });
       setSubmitted(true);
@@ -65,6 +98,8 @@ const NotifyMeModal = ({ productName, selectedColor, selectedPack, isCustom, cla
         setOpen(false);
         setSubmitted(false);
         setEmail("");
+        setWhatsapp("");
+        setNovedades(false);
         setComment("");
       }, 2000);
     } catch {
@@ -84,18 +119,20 @@ const NotifyMeModal = ({ productName, selectedColor, selectedPack, isCustom, cla
           className={`border-primary text-primary hover:bg-primary hover:text-primary-foreground ${className}`}
         >
           <Bell className="w-4 h-4 mr-2" />
-          Avísame cuando esté disponible
+          {triggerLabel}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-foreground">
-            {submitted ? "¡Listo!" : "Avísame cuando haya stock"}
+            {submitted ? "¡Listo!" : motivo === "reservada" ? "Avísame cuando lleguen" : "Avísame cuando haya stock"}
           </DialogTitle>
           <DialogDescription>
             {submitted
               ? "Te notificaremos apenas tengamos disponibilidad."
-              : `Déjanos tu email y te avisaremos cuando ${productName ? `"${productName}"` : "este producto"} esté disponible.`}
+              : motivo === "reservada"
+                ? `Las ${selectedColor ? selectedColor.toLowerCase() + "s" : ""} que quedan de ${productName ? `"${productName}"` : "este producto"} son solo para bolsas personalizadas. Déjanos tu correo y te avisamos apenas vuelvan las lisas.`
+                : `Déjanos tu email y te avisaremos cuando ${productName ? `"${productName}"` : "este producto"} esté disponible.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -114,6 +151,13 @@ const NotifyMeModal = ({ productName, selectedColor, selectedPack, isCustom, cla
               required
               autoFocus
             />
+            <Input
+              type="tel"
+              inputMode="tel"
+              placeholder="WhatsApp (opcional) +56 9 ..."
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+            />
 
             {(selectedColor || selectedPack) && (
               <div className="flex gap-2 text-xs text-muted-foreground bg-muted/50 rounded-md px-3 py-2">
@@ -131,6 +175,15 @@ const NotifyMeModal = ({ productName, selectedColor, selectedPack, isCustom, cla
               rows={2}
               className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-none"
             />
+            <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={novedades}
+                onChange={(e) => setNovedades(e.target.checked)}
+                className="mt-0.5 w-4 h-4"
+              />
+              <span>También quiero recibir descuentos y novedades de Orbita Bags.</span>
+            </label>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? (
                 <>
@@ -142,7 +195,9 @@ const NotifyMeModal = ({ productName, selectedColor, selectedPack, isCustom, cla
               )}
             </Button>
             <p className="text-xs text-muted-foreground text-center">
-              Solo usaremos tu email para avisarte del stock. Sin spam.
+              {novedades
+                ? "Te avisaremos del stock y de novedades. Te puedes dar de baja cuando quieras."
+                : "Solo usaremos tus datos para avisarte del stock. Sin spam."}
             </p>
           </form>
         )}
