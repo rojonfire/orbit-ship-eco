@@ -2,7 +2,7 @@ import { isPromoActive, THREE_FOR_TWO_HANDLE } from "@/lib/promo";
 import { trackWhatsAppClick, whatsappUrl } from "@/lib/whatsapp";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ShoppingCart, Loader2, Leaf, Recycle, Package, MessageCircle, ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Loader2, Leaf, Recycle, Package, MessageCircle, ChevronLeft, ChevronRight, Play, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/shopify";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import NotifyMeModal from "@/components/NotifyMeModal";
+import { getReservaPersonalizada } from "@/lib/reservas";
 import LogoMockup, { LogoMockupHandle, LogoMockupState } from "@/components/LogoMockup";
 import { useCartStore } from "@/stores/cartStore";
 import bolsasTamanos from "@/assets/bolsas-tamanos.webp";
@@ -207,6 +208,21 @@ const ShopProduct = () => {
       ],
     };
   })();
+
+  // Stock reservado para personalizadas (ver src/lib/reservas.ts): la versión lisa se muestra
+  // agotada, pero la personalizada se sigue vendiendo con el mismo inventario de Shopify.
+  const reserva = getReservaPersonalizada(handle, selectedColor);
+  const reservedLisa = !!reserva && !wantsCustom;
+
+  useEffect(() => {
+    if (!reservedLisa || !product) return;
+    track("reserved_variant_viewed", { product: product.node.title, color: selectedColor });
+  }, [reservedLisa, product, selectedColor]);
+
+  const switchToCustom = () => {
+    track("reserved_switch_to_custom", { product: product?.node.title, color: selectedColor });
+    setWantsCustom(true);
+  };
 
   const handleWhatsAppCustom = () => {
     const message = `¡Hola! Me interesa saber más sobre las bolsas personalizadas. ¿Podrían darme más información?`;
@@ -546,7 +562,12 @@ const ShopProduct = () => {
                     <span className="font-semibold">Promo Navidad:</span> lleva 3 packs de 100 y paga 2 (puedes mezclar colores). Se descuenta solo al pagar, hasta el 31 de diciembre. No aplica a bolsas personalizadas.
                   </p>
                 )}
-                {activePackVariant && !wantsCustom && (
+                {reservedLisa && (
+                  <p className="mt-4 inline-flex items-center rounded-full bg-muted px-3 py-1 text-sm font-semibold text-foreground">
+                    Lisa agotada · disponible solo personalizada
+                  </p>
+                )}
+                {activePackVariant && !wantsCustom && !reservedLisa && (
                   <p className="text-2xl text-primary font-semibold mt-4">
                     {formatCLP(parseFloat(activePackVariant.price.amount) * packQuantity)}
                     {packQuantity > 1 && (
@@ -593,6 +614,11 @@ const ShopProduct = () => {
                           color === "Blanca" ? "bg-white border border-gray-300" : "bg-gray-900"
                         }`} />
                         <span className="text-foreground font-medium text-sm">{color}</span>
+                        {getReservaPersonalizada(handle, color) && (
+                          <span className="block text-[11px] text-muted-foreground mt-0.5">
+                            {wantsCustom ? "Últimas unidades" : "Solo personalizada"}
+                          </span>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -609,7 +635,7 @@ const ShopProduct = () => {
                     }`}
                   >
                     <span className="text-foreground font-medium text-sm">Con diseño Orbita Bags</span>
-                    <p className="text-xs text-muted-foreground mt-1">Listas para usar</p>
+                    <p className="text-xs text-muted-foreground mt-1">{reserva ? "Agotada en este color" : "Listas para usar"}</p>
                   </button>
                   <button
                     onClick={() => setWantsCustom(true)}
@@ -623,7 +649,7 @@ const ShopProduct = () => {
                 </div>
               </div>
 
-              {!wantsCustom && packOptions.length > 0 && (
+              {!wantsCustom && !reservedLisa && packOptions.length > 0 && (
                 <div className="bg-card rounded-2xl p-6 border border-border">
                   <h3 className="font-semibold text-foreground mb-4">3. Elige el pack</h3>
                   <div className="space-y-3">
@@ -693,7 +719,7 @@ const ShopProduct = () => {
                 </div>
               )}
 
-              {!wantsCustom && activePackVariant && (
+              {!wantsCustom && !reservedLisa && activePackVariant && (
                 <div className="bg-card rounded-2xl p-6 border border-border">
                   <div className="flex justify-between items-baseline mb-1">
                     <span className="text-sm text-muted-foreground">Precio por pack de {selectedPackUnits}</span>
@@ -712,6 +738,15 @@ const ShopProduct = () => {
 
               {wantsCustom && (
                 <div className="space-y-6">
+                  {reserva && (
+                    <div className="rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm text-foreground">
+                      <p className="font-semibold">Últimas {reserva.label}s, solo para personalizadas</p>
+                      <p className="mt-1 text-muted-foreground">
+                        Nos quedan pocas y las estamos guardando para quienes las quieren con su logo.
+                        Cuando se acaben, la próxima tanda demora varias semanas en llegar.
+                      </p>
+                    </div>
+                  )}
                   <div className="bg-card rounded-2xl p-6 border border-border">
                     <h3 className="font-semibold text-foreground mb-4">3. N° de colores del estampado</h3>
                     <div className="grid grid-cols-4 gap-2">
@@ -864,7 +899,50 @@ const ShopProduct = () => {
                 </div>
               )}
 
-              {!wantsCustom && (
+              {reservedLisa && reserva && (
+                <div className="bg-card rounded-2xl p-6 border border-border space-y-4">
+                  <div>
+                    <h3 className="font-semibold text-foreground">La {reserva.label} lisa está agotada</h3>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Las pocas que nos quedan las estamos guardando para bolsas personalizadas.
+                      Si la quieres con tu logo, todavía alcanzas. Si no, te avisamos cuando vuelva la lisa.
+                    </p>
+                  </div>
+                  <Button
+                    onClick={switchToCustom}
+                    className="w-full py-6 text-lg bg-primary hover:bg-primary/90"
+                    size="lg"
+                  >
+                    <Sparkles className="w-5 h-5 mr-2" />
+                    La quiero con mi logo
+                  </Button>
+                  {colorOptions.some((c) => c !== selectedColor && !getReservaPersonalizada(handle, c)) && (
+                    <Button
+                      onClick={() => {
+                        const other = colorOptions.find((c) => c !== selectedColor && !getReservaPersonalizada(handle, c));
+                        if (!other) return;
+                        track("reserved_switch_color", { product: product.node.title, to: other });
+                        setSelectedColor(other);
+                      }}
+                      variant="outline"
+                      className="w-full"
+                    >
+                      Ver la misma bolsa en {colorOptions.find((c) => c !== selectedColor && !getReservaPersonalizada(handle, c))?.toLowerCase()} (disponible)
+                    </Button>
+                  )}
+                  <NotifyMeModal
+                    productName={product.node.title}
+                    selectedColor={selectedColor}
+                    selectedPack={`${selectedPackUnits} unidades`}
+                    isCustom={false}
+                    motivo="reservada"
+                    triggerLabel="Avísame cuando lleguen las lisas"
+                    className="w-full"
+                  />
+                </div>
+              )}
+
+              {!wantsCustom && !reservedLisa && (
                 activePackVariant?.availableForSale ? (
                   <Button
                     onClick={() => {
