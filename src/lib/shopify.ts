@@ -136,9 +136,9 @@ const STOREFRONT_QUERY = `
 `;
 
 /**
- * En Shopify los productos se llaman "Bolsa Biodegradable 20x30 cm", pero la bolsa es
- * compostable (certificada OK Compost HOME). Mostramos el nombre correcto en la web sin
- * tocar Shopify, porque varias búsquedas (packs, generador de OC) dependen de ese título.
+ * Desde dic 2026 los productos en Shopify se llaman "Bolsa Courier Compostable 20x30 cm".
+ * Antes se llamaban "Bolsa Biodegradable ..."; esto normaliza cualquier título viejo
+ * (por ejemplo en carritos guardados) al nombre correcto.
  */
 export function displayProductTitle(title: string): string {
   return title.replace(/Bolsas? Biodegradables?/gi, (m) =>
@@ -242,7 +242,7 @@ const RETAIL_PACK_BUNDLES_QUERY = `
 /** Trae los packs con descuento (300/500/1000) de un tamaño, ej. "30x40". El pack de 100 sigue
  * viniendo del producto real (fetchProductByHandle), estos son bundles aparte. */
 export async function fetchRetailPackBundles(sizeLabel: string): Promise<RetailPackBundle[]> {
-  const query = `title:'Bolsa Biodegradable ${sizeLabel} cm*'`;
+  const query = `title:'Bolsa Courier Compostable ${sizeLabel} cm*' OR title:'Bolsa Biodegradable ${sizeLabel} cm*'`;
   const data = await storefrontApiRequest(RETAIL_PACK_BUNDLES_QUERY, { query });
   if (!data) return [];
 
