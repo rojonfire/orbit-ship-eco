@@ -6,7 +6,6 @@ import type { CartItem } from "@/lib/shopify";
 export const PROMO_ENDS_AT = new Date("2026-12-31T23:30:00-03:00");
 export const FREE_SHIPPING_MIN = 70000;
 // El 3x2 aplica solo al pack de 100 (no a los packs de 300/500/1000).
-export const THREE_FOR_TWO_TITLE = "Bolsa Biodegradable 30x40 cm";
 export const THREE_FOR_TWO_HANDLE = "bolsa-biodegradable-30x40-cm";
 
 export const isPromoActive = (now: Date = new Date()) => now < PROMO_ENDS_AT;
@@ -16,7 +15,7 @@ const lineTotal = (item: CartItem) => parseFloat(item.price.amount) * item.quant
 export function getPromoState(items: CartItem[]) {
   const subtotal = items.reduce((s, i) => s + lineTotal(i), 0);
   const packs30x40 = items
-    .filter(i => i.product.node.title.trim() === THREE_FOR_TWO_TITLE)
+    .filter(i => i.product.node.handle === THREE_FOR_TWO_HANDLE)
     .reduce((s, i) => s + i.quantity, 0);
 
   return {

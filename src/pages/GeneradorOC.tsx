@@ -55,7 +55,7 @@ interface CatalogOption {
 
 const CATALOG_QUERY = `
   query GetOCCatalog {
-    products(first: 50, query: "product_type:'Bolsas Biodegradables'") {
+    products(first: 50, query: "product_type:'Bolsas Compostables' OR product_type:'Bolsas Biodegradables'") {
       edges {
         node {
           title
