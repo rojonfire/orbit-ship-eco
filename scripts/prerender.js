@@ -50,6 +50,29 @@ function loadBlogPosts() {
 }
 
 const blogPosts = loadBlogPosts();
+
+// FAQPage de un artículo: pares <h3>pregunta</h3><p>respuesta</p> bajo <h2>Preguntas frecuentes</h2>
+// (misma lógica que src/pages/BlogPost.tsx). Devuelve "" si el artículo no tiene esa sección.
+function blogFaqJsonLd(html) {
+  const start = html.indexOf("<h2>Preguntas frecuentes</h2>");
+  if (start === -1) return "";
+  const strip = (t) => t.replace(/<[^>]+>/g, "").trim();
+  const faqs = [...html.slice(start).matchAll(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => ({
+    question: strip(m[1]),
+    answer: strip(m[2]),
+  }));
+  if (!faqs.length) return "";
+  const json = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  });
+  return `<script type="application/ld+json">${json}</script>`;
+}
 console.log(`📚 Cargados ${blogPosts.length} blog posts desde src/data/blogPosts.ts`);
 
 // ─── Cargar FAQs desde el TS source (mismo patrón que blogPosts) ─────────
@@ -268,6 +291,7 @@ const ROUTES = [
           <p><em>${p.excerpt}</em></p>
           ${p.content}
         </article>
+        ${blogFaqJsonLd(p.content)}
       </main>
     `,
   })),

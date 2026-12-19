@@ -7,6 +7,22 @@ import AnimatedSection from "@/components/AnimatedSection";
 import SEOHead from "@/components/SEOHead";
 import { blogPosts } from "@/data/blogPosts";
 
+// Si el artículo trae una sección "Preguntas frecuentes" con pares <h3>pregunta</h3><p>respuesta</p>,
+// se publica también como FAQPage (misma lógica en scripts/prerender.js).
+const extractFaqs = (html: string) => {
+  const start = html.indexOf("<h2>Preguntas frecuentes</h2>");
+  if (start === -1) return [];
+  const section = html.slice(start);
+  const faqs: { question: string; answer: string }[] = [];
+  const regex = /<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g;
+  let m: RegExpExecArray | null;
+  while ((m = regex.exec(section)) !== null) {
+    const strip = (t: string) => t.replace(/<[^>]+>/g, "").trim();
+    faqs.push({ question: strip(m[1]), answer: strip(m[2]) });
+  }
+  return faqs;
+};
+
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const post = blogPosts.find((p) => p.slug === slug);
@@ -30,6 +46,19 @@ const BlogPost = () => {
     "mainEntityOfPage": `https://orbitabags.cl/blog/${post.slug}`
   };
 
+  const faqs = extractFaqs(post.content);
+  const faqJsonLd = faqs.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map((f) => ({
+          "@type": "Question",
+          "name": f.question,
+          "acceptedAnswer": { "@type": "Answer", "text": f.answer },
+        })),
+      }
+    : null;
+
   const trimmedTitle = post.title.length > 50 ? `${post.title.slice(0, 47)}…` : post.title;
   const trimmedExcerpt = post.excerpt.length > 160 ? `${post.excerpt.slice(0, 157)}…` : post.excerpt;
 
@@ -41,7 +70,7 @@ const BlogPost = () => {
         path={`/blog/${post.slug}`}
         ogImage={post.coverImage}
         type="article"
-        jsonLd={articleJsonLd}
+        jsonLd={faqJsonLd ? [articleJsonLd, faqJsonLd] : articleJsonLd}
       />
       <Header />
 
