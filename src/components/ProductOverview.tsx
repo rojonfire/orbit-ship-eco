@@ -15,7 +15,7 @@ const ProductOverview = () => {
               Bolsas courier <span className="text-primary">compostables</span>
             </h2>
             <p className="text-lg text-muted-foreground mt-4 max-w-2xl mx-auto">
-              Compostables en casa, con doble sello para devoluciones. Se compostan en 180 días en tu jardín.
+              Compostables en casa, con doble cinta adhesiva para un segundo uso. Se compostan en 180 días en tu jardín.
             </p>
           </div>
         </AnimatedSection>
@@ -26,7 +26,7 @@ const ProductOverview = () => {
             <div className="aspect-square flex items-center justify-center">
               <img
                 src={bolsasDuo}
-                alt="Bolsas courier compostables Orbita Bags - packaging sustentable para envío y devolución en Chile"
+                alt="Bolsas courier compostables Orbita Bags - packaging sustentable para ecommerce en Chile"
                 className="w-full h-full object-contain hover-scale"
                 loading="lazy"
                 decoding="async"

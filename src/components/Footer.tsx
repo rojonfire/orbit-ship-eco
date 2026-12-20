@@ -13,8 +13,8 @@ const Footer = () => {
           <div className="lg:col-span-2">
             <img src={logo} alt="Orbita Bags - Bolsas courier compostables en Chile" className="h-10 w-auto invert mb-6" />
             <p className="text-background/80 max-w-sm mb-6">
-              Bolsas courier compostables en casa para ecommerce en Chile. Con doble sello adhesivo 
-              para envío y devolución. Certificación OK Compost HOME. Envío a todo Chile.
+              Bolsas courier compostables en casa para ecommerce en Chile. Con doble cinta adhesiva 
+              para un segundo uso. Certificación OK Compost HOME. Envío a todo Chile.
             </p>
             <div className="flex gap-3">
               <a

@@ -62,11 +62,11 @@ const HeroSection = () => {
             </Link>
 
             <p className="sm:hidden text-base text-muted-foreground mb-6 leading-relaxed">
-              Doble sello para envío y devolución. Se compostan en 180 días en tu jardín.
+              Doble cinta adhesiva para volver a cerrarlas y darles un segundo uso. Se compostan en 180 días en tu jardín.
             </p>
             <p className="hidden sm:block text-lg text-muted-foreground max-w-lg mb-8 leading-relaxed">
-              Bolsas compostables en casa para ecommerce en Chile. Con doble sello adhesivo 
-              para envío y devolución. Se compostan en 180 días en tu jardín, sin planta industrial.
+              Bolsas compostables en casa para ecommerce en Chile. Con doble cinta adhesiva 
+              para volver a cerrarlas y darles un segundo uso. Se compostan en 180 días en tu jardín, sin planta industrial.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3">
@@ -104,7 +104,7 @@ const HeroSection = () => {
               <div className="card-sky">
                 <RotateCcw className="w-8 h-8 mb-2 text-white/80" />
                 <p className="text-xl md:text-2xl font-display font-bold mb-1">Doble sello</p>
-                <p className="text-sm text-white/80">envío + devolución</p>
+                <p className="text-sm text-white/80">se vuelve a cerrar</p>
               </div>
               <div className="card-forest">
                 <p className="text-2xl md:text-3xl font-display font-bold mb-2">4</p>
