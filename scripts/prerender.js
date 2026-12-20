@@ -145,7 +145,7 @@ const shopProducts = [
     high,
     priceText,
     title: `Bolsa Courier Compostable ${p.size} cm | Orbita Bags`,
-    description: `Bolsa courier compostable en casa ${p.size} cm, blanca o negra, con doble adhesivo para envío y devolución. Pack de 100 unidades: ${priceText} IVA incluido. Certificación OK Compost HOME.`,
+    description: `Bolsa courier compostable en casa ${p.size} cm, blanca o negra, con doble cinta adhesiva para un segundo uso. Pack de 100 unidades: ${priceText} IVA incluido. Certificación OK Compost HOME.`,
   };
 });
 
@@ -183,11 +183,11 @@ const ROUTES = [
     body: `
       <main>
         <h1>Bolsas courier compostables en casa para ecommerce en Chile</h1>
-        <p>En Orbita Bags fabricamos bolsas courier 100% compostables en casa, certificadas OK Compost HOME y norma EN 13432. Packaging sustentable con doble adhesivo para envío y devolución, ideal para tiendas online que quieren reducir su huella ambiental sin sacrificar margen.</p>
+        <p>En Orbita Bags fabricamos bolsas courier 100% compostables en casa, certificadas OK Compost HOME y norma EN 13432. Packaging sustentable con doble cinta adhesiva para volver a cerrarlas y darles un segundo uso, ideal para tiendas online que quieren reducir su huella ambiental sin sacrificar margen.</p>
         <h2>Por qué elegir Orbita Bags</h2>
         <ul>
           <li>Compostables en casa en 180 días — no requieren plantas industriales</li>
-          <li>Doble adhesivo: una cinta para el envío, otra para la devolución</li>
+          <li>Doble adhesivo: una cinta para el envío, otra para volver a cerrar la bolsa y darle un segundo uso</li>
           <li>Certificación OK Compost HOME (TÜV Austria)</li>
           <li>Disponibles en 4 tamaños (20x30, 30x40, 40x50 y 50x60 cm), en blanco o negro</li>
           <li>Hechas para ecommerce chileno</li>
