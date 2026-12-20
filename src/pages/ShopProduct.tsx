@@ -386,7 +386,7 @@ const ShopProduct = () => {
     ? `Bolsa Courier Compostable ${sizeLabel} cm | Orbita Bags`
     : `${product.node.title} | Orbita Bags`;
   const seoDescription = (product.node.description ||
-    `Bolsa courier compostable en casa${sizeLabel ? ` ${sizeLabel} cm` : ""}, con doble adhesivo para envío y devolución. Envío a todo Chile.`).slice(0, 160);
+    `Bolsa courier compostable en casa${sizeLabel ? ` ${sizeLabel} cm` : ""}, con doble cinta adhesiva para un segundo uso. Envío a todo Chile.`).slice(0, 160);
   // Precios y stock reales de las variantes (pack de 100), en vez de "InStock" fijo
   const variantNodes = product.node.variants.edges.map(e => e.node);
   const variantPrices = variantNodes.map(v => parseFloat(v.price.amount)).filter(n => !Number.isNaN(n));

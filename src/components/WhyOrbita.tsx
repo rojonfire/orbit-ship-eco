@@ -28,12 +28,12 @@ const features = [
   },
   {
     icon: RotateCcw,
-    title: 'Doble sello: menos fricción en devoluciones',
-    description: 'Tu cliente devuelve con la misma bolsa. Menos costos de logística inversa y una experiencia que fideliza.',
+    title: 'Doble cinta: un segundo uso para cada bolsa',
+    description: 'La bolsa se puede volver a cerrar, así tu cliente le da un segundo uso antes de compostarla.',
     bullets: [
-      'Dos adhesivos independientes',
-      'Reutilizable para la devolución',
-      'Mejora la experiencia post-compra',
+      'Dos cintas adhesivas independientes',
+      'Se vuelve a cerrar sin cinta extra',
+      'Un segundo uso antes de compostarla',
     ],
     color: 'sky' as const,
     anchor: 'beneficio-doble-sello',

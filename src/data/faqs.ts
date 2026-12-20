@@ -27,7 +27,7 @@ export const FAQS: Faq[] = [
   },
   {
     question: "¿Qué alternativa sustentable hay a las bolsas plásticas para despachos de ecommerce?",
-    answer: "La alternativa más directa es una bolsa courier compostable en casa: funciona igual que la plástica (sella, resiste el transporte y protege el producto), pero después tu cliente la puede compostar en su casa en unos 180 días sin dejar microplásticos. Las bolsas Orbita Bags además traen doble adhesivo para reutilizarlas en devoluciones, y ayudan a tu tienda a prepararse para la Ley REP de envases.",
+    answer: "La alternativa más directa es una bolsa courier compostable en casa: funciona igual que la plástica (sella, resiste el transporte y protege el producto), pero después tu cliente la puede compostar en su casa en unos 180 días sin dejar microplásticos. Las bolsas Orbita Bags además traen doble cinta adhesiva para volver a cerrarlas y darles un segundo uso, y ayudan a tu tienda a prepararse para la Ley REP de envases.",
   },
   {
     question: "¿Qué diferencia hay entre una bolsa compostable y una biodegradable?",
@@ -46,8 +46,8 @@ export const FAQS: Faq[] = [
     answer: "No. A diferencia de muchas bolsas compostables que solo se degradan en plantas industriales, las bolsas Orbita Bags están certificadas OK Compost HOME: tu cliente puede compostarlas en su casa, en una compostera, jardín o macetero.",
   },
   {
-    question: "¿Cómo funciona el doble adhesivo para devoluciones?",
-    answer: "Cada bolsa Orbita Bags trae dos cintas adhesivas: la primera sella el envío original y la segunda queda disponible para que el cliente reutilice la misma bolsa si necesita hacer una devolución o un cambio. Así se evita usar una segunda bolsa y se simplifica la logística inversa de tu tienda.",
+    question: "¿Para qué sirve el doble adhesivo?",
+    answer: "Cada bolsa Orbita Bags trae dos cintas adhesivas: la primera sella el envío y la segunda permite volver a cerrar la bolsa para darle un segundo uso, sin cinta extra ni una bolsa nueva.",
   },
   {
     question: "¿En qué tamaños vienen las bolsas courier Orbita Bags?",

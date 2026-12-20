@@ -18,7 +18,7 @@ const Index = () => {
     <main className="min-h-screen">
       <SEOHead
         title="Orbita Bags | Bolsas courier compostables Chile"
-        description="Bolsas courier 100% compostables en casa para ecommerce en Chile. Doble adhesivo para envío y devolución."
+        description="Bolsas courier 100% compostables en casa para ecommerce en Chile. Doble cinta adhesiva para un segundo uso."
         path="/"
       />
       <Header />
