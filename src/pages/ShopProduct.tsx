@@ -20,7 +20,7 @@ import {
 } from "@/lib/shopify";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import NotifyMeModal from "@/components/NotifyMeModal";
-import { getReservaPersonalizada } from "@/lib/reservas";
+import { getReservaPersonalizada, isPersonalizadaPausada } from "@/lib/reservas";
 import LogoMockup, { LogoMockupHandle, LogoMockupState } from "@/components/LogoMockup";
 import { useCartStore } from "@/stores/cartStore";
 import bolsasTamanos from "@/assets/bolsas-tamanos.webp";
@@ -109,7 +109,10 @@ const ShopProduct = () => {
           const initialColor =
             colorParam && colorOption?.values.includes(colorParam)
               ? colorParam
-              : colorOption?.values[0];
+              : // Al entrar directo a personalizar, no partir en un color pausado.
+                (tipoParam === "personalizada"
+                  ? colorOption?.values.find((c) => !isPersonalizadaPausada(c))
+                  : undefined) ?? colorOption?.values[0];
           if (initialColor) setSelectedColor(initialColor);
           if (packOption?.values[0]) setSelectedPack(packOption.values[0]);
         }
@@ -214,6 +217,10 @@ const ShopProduct = () => {
   const reserva = getReservaPersonalizada(handle, selectedColor);
   const reservedLisa = !!reserva && !wantsCustom;
 
+  // Personalizada en un color pausado (ver src/lib/reservas.ts): se avisa y se ofrece otro color.
+  const customPaused = isPersonalizadaPausada(selectedColor);
+  const pausedCustom = wantsCustom && customPaused;
+
   useEffect(() => {
     if (!reservedLisa || !product) return;
     track("reserved_variant_viewed", { product: product.node.title, color: selectedColor });
@@ -259,6 +266,7 @@ const ShopProduct = () => {
   const colorOptions = product.node.options.find(o => o.name === "Color")?.values || [];
   const packOptions = product.node.options.find(o => o.name === "Pack")?.values || [];
   const images = product.node.images.edges;
+  const customColor = colorOptions.find((c) => !isPersonalizadaPausada(c));
 
   // Bolsas personalizadas: de qué tramo de precio se trata según la cantidad (siempre múltiplos
   // de 100, un pack real = 100 unidades), y cuál de los 8 bundles de este tamaño corresponde.
@@ -292,7 +300,7 @@ const ShopProduct = () => {
   const [bagCmW, bagCmH] = (sizeLabel?.split("x").map(Number) ?? [30, 40]) as [number, number];
 
   const handleAddPersonalizadaToCart = async () => {
-    if (!matchingVariant || !logoState) return;
+    if (!matchingVariant || !logoState || pausedCustom) return;
     setAddingToCart(true);
     try {
       const logoUrl = await uploadToCloudinary(logoState.file, "personalizadas/logos");
@@ -619,6 +627,9 @@ const ShopProduct = () => {
                             {wantsCustom ? "Últimas unidades" : "Solo personalizada"}
                           </span>
                         )}
+                        {wantsCustom && isPersonalizadaPausada(color) && (
+                          <span className="block text-[11px] text-muted-foreground mt-0.5">Solo lisa por ahora</span>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -644,7 +655,9 @@ const ShopProduct = () => {
                     }`}
                   >
                     <span className="text-foreground font-medium text-sm">Personalizada</span>
-                    <p className="text-xs text-muted-foreground mt-1">Tu logo en un lado, diseño Orbita Bags en el otro</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {customPaused ? "No disponible en este color por ahora" : "Tu logo en un lado, diseño Orbita Bags en el otro"}
+                    </p>
                   </button>
                 </div>
               </div>
@@ -736,7 +749,49 @@ const ShopProduct = () => {
                 </div>
               )}
 
-              {wantsCustom && (
+              {pausedCustom && (
+                <div className="bg-card rounded-2xl p-6 border border-border space-y-4">
+                  <div>
+                    <h3 className="font-semibold text-foreground">
+                      La {selectedColor.toLowerCase()} con tu logo no está disponible por ahora
+                    </h3>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {customColor
+                        ? `Puedes personalizar la misma bolsa en ${customColor.toLowerCase()}, o llevar la ${selectedColor.toLowerCase()} con diseño Orbita Bags.`
+                        : `Puedes llevar la ${selectedColor.toLowerCase()} con diseño Orbita Bags.`}{" "}
+                      Si prefieres esperar, te avisamos cuando vuelva.
+                    </p>
+                  </div>
+                  {customColor && (
+                    <Button
+                      onClick={() => {
+                        track("paused_custom_switch_color", { product: product.node.title, to: customColor });
+                        setSelectedColor(customColor);
+                      }}
+                      className="w-full py-6 text-lg bg-primary hover:bg-primary/90"
+                      size="lg"
+                    >
+                      <Sparkles className="w-5 h-5 mr-2" />
+                      Personalizar en {customColor.toLowerCase()}
+                    </Button>
+                  )}
+                  <NotifyMeModal
+                    productName={product.node.title}
+                    selectedColor={selectedColor}
+                    selectedPack={`${cantidad} unidades`}
+                    isCustom
+                    motivo="pausada"
+                    triggerLabel="Avísame cuando vuelva"
+                    className="w-full"
+                  />
+                  <Button onClick={handleWhatsAppCustom} variant="outline" className="w-full">
+                    <MessageCircle className="w-5 h-5 mr-2" />
+                    ¿Dudas? Consultar por WhatsApp
+                  </Button>
+                </div>
+              )}
+
+              {wantsCustom && !pausedCustom && (
                 <div className="space-y-6">
                   {reserva && (
                     <div className="rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm text-foreground">
