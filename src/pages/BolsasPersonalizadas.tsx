@@ -6,7 +6,13 @@ import AnimatedSection from "@/components/AnimatedSection";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { SIZE_MEDIA } from "@/data/sizeMedia";
+import { isPersonalizadaPausada } from "@/lib/reservas";
 import { PERSONALIZADA_SIZES, PRICING_100, PRICING_200 } from "@/data/personalizadas";
+
+// Colores que hoy se pueden personalizar (ver la pausa en src/lib/reservas.ts).
+const COLORES = ["Blanca", "Negra"].filter((c) => !isPersonalizadaPausada(c));
+const COLORES_TEXTO = COLORES.map((c) => c.toLowerCase()).join(" o ");
+const COLOR_FOTO = COLORES[0] ?? "Blanca";
 
 interface SizeCard {
   handle: string;
@@ -26,7 +32,7 @@ const STEPS = [
   {
     icon: ShoppingBag,
     title: "Elige tamaño y color",
-    description: "Los mismos 4 tamaños de siempre, en bolsa blanca o negra.",
+    description: `Los mismos 4 tamaños de siempre, en bolsa ${COLORES_TEXTO}${COLORES.length === 1 ? " por ahora" : ""}.`,
   },
   {
     icon: Upload,
@@ -58,7 +64,7 @@ const FAQS_PERSONALIZADAS = [
   {
     question: "¿Hasta cuántos colores puede llevar mi logo?",
     answer:
-      "Hasta 4 colores. Un logo a 1 color siempre sale más económico, y se ve impecable sobre bolsa blanca o negra.",
+      `Hasta 4 colores. Un logo a 1 color siempre sale más económico, y se ve impecable sobre bolsa ${COLORES_TEXTO}.`,
   },
   {
     question: "¿Necesito el logo vectorizado?",
@@ -136,7 +142,7 @@ const BolsasPersonalizadas = () => {
               </p>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {SIZES.map((s) => {
-                  const photo = SIZE_MEDIA[s.handle]?.sizePhoto?.Blanca;
+                  const photo = SIZE_MEDIA[s.handle]?.sizePhoto?.[COLOR_FOTO];
                   return (
                     <Link
                       key={s.handle}
@@ -178,8 +184,8 @@ const BolsasPersonalizadas = () => {
                 Bolsa + impresión, todo incluido
               </h2>
               <p className="text-background/70 mb-8 max-w-xl">
-                Precio por bolsa, con IVA incluido. Los colores son del logo — la bolsa siempre es
-                blanca o negra.
+                Precio por bolsa, con IVA incluido. Los colores son del logo — la bolsa{" "}
+                {COLORES.length === 1 ? "por ahora es" : "siempre es"} {COLORES_TEXTO}.
               </p>
 
               {[

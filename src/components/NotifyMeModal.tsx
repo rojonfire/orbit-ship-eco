@@ -29,8 +29,9 @@ interface NotifyMeModalProps {
   className?: string;
   /** Texto del botón. Por defecto "Avísame cuando esté disponible". */
   triggerLabel?: string;
-  /** Por qué no está disponible: "sin_stock" (agotado real) o "reservada" (solo personalizada). */
-  motivo?: "sin_stock" | "reservada";
+  /** Por qué no está disponible: "sin_stock" (agotado real), "reservada" (solo personalizada) o
+   *  "pausada" (color que por ahora no se vende personalizado). */
+  motivo?: "sin_stock" | "reservada" | "pausada";
 }
 
 const NotifyMeModal = ({
@@ -90,7 +91,7 @@ const NotifyMeModal = ({
       });
       trackMeta("Lead", { content_name: productName || "General" }, { email });
       setSubmitted(true);
-      toast.success("¡Te avisaremos cuando haya stock!", {
+      toast.success(motivo === "pausada" ? "¡Te avisaremos cuando vuelvan!" : "¡Te avisaremos cuando haya stock!", {
         position: "top-center",
       });
 
@@ -125,13 +126,15 @@ const NotifyMeModal = ({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-foreground">
-            {submitted ? "¡Listo!" : motivo === "reservada" ? "Avísame cuando lleguen" : "Avísame cuando haya stock"}
+            {submitted ? "¡Listo!" : motivo === "reservada" ? "Avísame cuando lleguen" : motivo === "pausada" ? "Avísame cuando vuelvan" : "Avísame cuando haya stock"}
           </DialogTitle>
           <DialogDescription>
             {submitted
               ? "Te notificaremos apenas tengamos disponibilidad."
               : motivo === "reservada"
                 ? `Las ${selectedColor ? selectedColor.toLowerCase() + "s" : ""} que quedan de ${productName ? `"${productName}"` : "este producto"} son solo para bolsas personalizadas. Déjanos tu correo y te avisamos apenas vuelvan las lisas.`
+                : motivo === "pausada"
+                  ? `Déjanos tu correo y te avisamos apenas volvamos a vender ${productName ? `"${productName}"` : "este producto"} en ${selectedColor?.toLowerCase() ?? "este color"} con tu logo.`
                 : `Déjanos tu email y te avisaremos cuando ${productName ? `"${productName}"` : "este producto"} esté disponible.`}
           </DialogDescription>
         </DialogHeader>

@@ -33,3 +33,23 @@ export const isReservedLisaItem = (item: CartItem) => {
   const color = item.selectedOptions.find((o) => o.name === "Color")?.value;
   return getReservaPersonalizada(item.product.node.handle, color) !== null;
 };
+
+// Colores de bolsa que por ahora NO se venden personalizados (con logo del cliente), en
+// ninguna medida. La versión lisa de esos colores se sigue vendiendo normal.
+//
+// Es una pausa solo de la web: en Shopify los productos siguen activos, así que los pedidos
+// manuales y por WhatsApp hay que cuidarlos a mano.
+//
+// Para volver a venderlas, deja la lista vacía: []. Los textos de la web vuelven solos; revisa
+// también public/llms.txt.
+export const COLORES_PERSONALIZADA_PAUSADOS: string[] = [
+  "Blanca", // 2026-12-22: pausada por la imprenta, sin fecha de vuelta
+];
+
+export const isPersonalizadaPausada = (color?: string | null) =>
+  !!color && COLORES_PERSONALIZADA_PAUSADOS.includes(color);
+
+/** Una personalizada de un color pausado (quedó en un carrito guardado de antes). */
+export const isPausedPersonalizadaItem = (item: CartItem) =>
+  isPersonalizadaLine(item) &&
+  isPersonalizadaPausada(item.selectedOptions.find((o) => o.name === "Color")?.value);

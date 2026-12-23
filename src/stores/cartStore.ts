@@ -4,7 +4,7 @@ import { CartItem, createStorefrontCheckout } from '@/lib/shopify';
 import { InvoiceData, toCartAttributes } from '@/lib/invoice';
 import { getAnalyticsDeviceId } from '@/lib/analytics';
 import { getOrigin } from '@/lib/attribution';
-import { isReservedLisaItem } from '@/lib/reservas';
+import { isPausedPersonalizadaItem, isReservedLisaItem } from '@/lib/reservas';
 
 interface CartStore {
   items: CartItem[];
@@ -103,13 +103,14 @@ export const useCartStore = create<CartStore>()(
       name: 'orbita-cart',
       storage: createJSONStorage(() => localStorage),
       // Si alguien dejó en su carrito una bolsa lisa que ahora está reservada para
-      // personalizadas (ver src/lib/reservas.ts), se saca al cargar para que no llegue al pago.
+      // personalizadas, o una personalizada de un color pausado (ver src/lib/reservas.ts), se
+      // saca al cargar para que no llegue al pago.
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<CartStore>;
         return {
           ...current,
           ...saved,
-          items: (saved.items ?? []).filter((i) => !isReservedLisaItem(i)),
+          items: (saved.items ?? []).filter((i) => !isReservedLisaItem(i) && !isPausedPersonalizadaItem(i)),
         };
       },
     }
