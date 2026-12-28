@@ -190,7 +190,7 @@ const BolsasPersonalizadas = () => {
 
               {[
                 { tag: "100 unidades", rows: toRows(PRICING_100) },
-                { tag: "200+ unidades — mismo precio pidas 200 o 5.000", rows: toRows(PRICING_200) },
+                { tag: "Desde 200 unidades (5% menos desde 300, 8% desde 500 y 12% desde 1.000)", rows: toRows(PRICING_200) },
               ].map(({ tag, rows }) => (
                 <div key={tag} className="mb-8 last:mb-0">
                   <div className="text-xs font-semibold uppercase tracking-wider text-primary mb-3">

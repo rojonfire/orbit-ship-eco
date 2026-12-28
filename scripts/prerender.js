@@ -113,7 +113,7 @@ const persTable = (caption, rows) => `<table>
           ${rows.map((r, i) => `<tr><td>${pers.sizes[i]}</td>${r.map((n) => `<td>$${clp(n)}</td>`).join("")}</tr>`).join("\n          ")}
         </table>`;
 const personalizadasTables = `<h2>Precios por bolsa (IVA incluido)</h2>
-        ${persTable("Desde 200 unidades (mismo precio pidas 200 o 5.000)", pers.p200)}
+        ${persTable("Desde 200 unidades (5% menos desde 300, 8% menos desde 500 y 12% menos desde 1.000)", pers.p200)}
         ${persTable("De 100 a 199 unidades", pers.p100)}`;
 console.log(`❓ Cargadas ${faqs.length} preguntas frecuentes desde src/data/faqs.ts`);
 
