@@ -10,7 +10,7 @@ export const PRICING_100: number[][] = [
   [990, 1440, 1890, 2330],
 ];
 
-// Desde 200 unidades: mismo precio pidas 200 o 5.000.
+// Desde 200 unidades. En el checkout (Shopify) baja 5% desde 300, 8% desde 500 y 12% desde 1.000.
 export const PRICING_200: number[][] = [
   [510, 730, 950, 1180],
   [580, 800, 1020, 1250],

@@ -29,12 +29,15 @@ const BlogPost = () => {
 
   if (!post) return <Navigate to="/blog" replace />;
 
+  // Las portadas propias son rutas relativas (/blog/img/...); los buscadores necesitan la URL completa
+  const coverUrl = new URL(post.coverImage, "https://orbitabags.cl").href;
+
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": post.title,
     "description": post.excerpt,
-    "image": post.coverImage,
+    "image": coverUrl,
     "datePublished": post.date,
     "dateModified": post.date,
     "author": { "@type": "Organization", "name": "Orbita Bags" },
@@ -68,7 +71,7 @@ const BlogPost = () => {
         title={`${trimmedTitle} | Orbita Bags`}
         description={trimmedExcerpt}
         path={`/blog/${post.slug}`}
-        ogImage={post.coverImage}
+        ogImage={coverUrl}
         type="article"
         jsonLd={faqJsonLd ? [articleJsonLd, faqJsonLd] : articleJsonLd}
       />
@@ -120,6 +123,7 @@ const BlogPost = () => {
                 prose-a:text-primary prose-a:font-medium prose-a:underline prose-a:underline-offset-4 prose-a:decoration-primary/40 hover:prose-a:decoration-primary hover:prose-a:text-primary/80
                 prose-ul:my-8 prose-ul:space-y-3 prose-ul:list-disc prose-ul:pl-6
                 prose-li:text-muted-foreground prose-li:leading-[1.8] prose-li:text-base prose-li:md:text-lg
+                max-md:prose-table:block max-md:prose-table:overflow-x-auto max-md:prose-table:text-sm
                 prose-em:text-muted-foreground/80
                 prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-6 prose-blockquote:italic prose-blockquote:text-muted-foreground"
               dangerouslySetInnerHTML={{ __html: post.content }}

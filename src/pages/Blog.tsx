@@ -8,6 +8,9 @@ import AnimatedSection from "@/components/AnimatedSection";
 import SEOHead from "@/components/SEOHead";
 import { blogPosts } from "@/data/blogPosts";
 
+// Los más nuevos primero
+const sortedPosts = [...blogPosts].sort((a, b) => b.date.localeCompare(a.date));
+
 const Blog = () => {
   const blogJsonLd = {
     "@context": "https://schema.org",
@@ -19,7 +22,7 @@ const Blog = () => {
       "headline": p.title,
       "url": `https://orbitabags.cl/blog/${p.slug}`,
       "datePublished": p.date,
-      "image": p.coverImage,
+      "image": new URL(p.coverImage, "https://orbitabags.cl").href,
     })),
   };
   return (
@@ -49,7 +52,7 @@ const Blog = () => {
           </AnimatedSection>
 
           <div className="grid md:grid-cols-2 gap-8">
-            {blogPosts.map((post, index) => (
+            {sortedPosts.map((post, index) => (
               <AnimatedSection key={post.slug} delay={index * 0.1}>
                 <Link to={`/blog/${post.slug}`} className="group block h-full">
                   <Card className="overflow-hidden h-full border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg">

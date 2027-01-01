@@ -19,7 +19,7 @@ export const FAQS: Faq[] = [
   },
   {
     question: "¿Hacen bolsas courier compostables personalizadas con el logo de mi marca?",
-    answer: "Sí. Imprimimos tu logo en serigrafía en Chile, hasta 4 colores, desde 100 unidades. Desde 200 unidades el precio parte en $510 por bolsa (20x30 cm a 1 color, IVA incluido) y se mantiene igual pidas 200 o 5.000. La entrega toma unos 10 días hábiles desde el pago, y si tu logo no está vectorizado lo vectorizamos sin costo. Se compra online en orbitabags.cl/personalizadas.",
+    answer: "Sí. Imprimimos tu logo en serigrafía en Chile, hasta 4 colores, desde 100 unidades. Desde 200 unidades el precio parte en $510 por bolsa (20x30 cm a 1 color, IVA incluido) y baja 5% desde 300 unidades, 8% desde 500 y 12% desde 1.000. La entrega toma unos 10 días hábiles desde el pago, y si tu logo no está vectorizado lo vectorizamos sin costo. Se compra online en orbitabags.cl/personalizadas.",
   },
   {
     question: "¿Cuál es el pedido mínimo?",
